@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+{% load static %}
+
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Foodify</title>
+
+  <link rel="icon" href="{% static 'images/favicon.png' %}" type="image/png">
+
+  <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.css' %}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-nice-select/1.1.0/css/nice-select.min.css" />
+  <link href="{% static 'css/font-awesome.min.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/style.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/responsive.css' %}" rel="stylesheet" />
+</head>
+
+<body {% block class %}{% endblock class %}>
+  <div class="hero_area">
+    <div class="bg-box">
+      <img src="{% static 'images/hero-bg.jpg' %}" alt="">
+    </div>
+
+    <!-- HEADER -->
+    <header class="header_section">
+      <div class="container">
+        <nav class="navbar navbar-expand-lg custom_nav-container">
+          <a class="navbar-brand" href="{% url 'Home' %}">
+            <span id="brand-name">Foodify</span>
+          </a>
+
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent">
+            <span></span>
+          </button>
+
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav mx-auto">
+              <li class="nav-item {% block home_status %}{% endblock home_status %}"><a class="nav-link" href="{% url 'Home' %}">Home</a></li>
+              <li class="nav-item {% block menu_status %}{% endblock menu_status %}"><a class="nav-link" href="{% url 'Menu' %}">Menu</a></li>
+              <li class="nav-item {% block about_status %}{% endblock about_status %}"><a class="nav-link" href="{% url 'About' %}">About</a></li>
+              <li class="nav-item {% block table_status %}{% endblock table_status %}"><a class="nav-link" href="{% url 'Book_Table' %}">Book Table</a></li>
+              <li class="nav-item {% block feedback_status %}{% endblock feedback_status %}"><a class="nav-link" href="{% url 'Feedback_Form' %}">Feedback</a></li>
+            </ul>
+
+            <div class="user_option">
+              {% if user.is_authenticated %}
+                <span class="px-2 py-1 bg-warning text-dark" style="border-radius:5px;">{{ user.username }}</span>
+                <a href="{% url 'logout' %}" class="btn btn-secondary ml-2">Logout</a>
+
+                <!-- CART BUTTON -->
+                <button id="cart-button" class="btn btn-primary ml-2 position-relative">
+                  <i class="fa fa-shopping-cart"></i>
+                  <span id="cart-count" class="badge bg-warning text-dark position-absolute"
+                        style="top:-6px; right:-8px; display:none;">0</span>
+                </button>
+
+              {% else %}
+                <a href="{% url 'login' %}" class="btn order_online">Login</a>
+              {% endif %}
+            </div>
+
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- CART MODAL -->
+    <div id="cart-modal" class="modal fade">
+      <div class="modal-dialog">
+        <div class="modal-content">
+
+          <div class="modal-header">
+            <h5 class="modal-title">Your Cart</h5>
+            <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+          </div>
+
+          <div class="modal-body">
+            <ul id="cart-items-list" class="list-group mb-3"></ul>
+            <h5 class="text-right">Total: ₹<span id="cart-total">0</span></h5>
+            <button class="btn btn-success w-100 mt-3">Checkout</button>
+          </div>
+
+          <div class="modal-footer d-flex justify-content-between w-100">
+            <button type="button" class="btn btn-danger" onclick="clearCart()">Clear Cart</button>
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    {% block slider %}{% endblock slider %}
+  </div>
+
+  {% block main %}{% endblock main %}
+
+  <!-- FOOTER SECTION -->
+  <footer class="footer_section">
+    <div class="container">
+      <div class="row">
+
+        <div class="col-md-4 footer-col">
+          <div class="footer_contact">
+            <h4>Contact Us</h4>
+            <div class="contact_link_box">
+              <a href="#"><i class="fa fa-map-marker"></i> Location</a>
+              <a href="#"><i class="fa fa-phone"></i> Call +01 1234567890</a>
+              <a href="#"><i class="fa fa-envelope"></i> support@foodify.com</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 footer-col">
+          <a href="#" class="footer-logo">Foodify</a>
+          <p>Best food delivery experience — fresh, fast & delicious.</p>
+          <div class="footer_social">
+            <a href="#"><i class="fa fa-facebook"></i></a>
+            <a href="#"><i class="fa fa-twitter"></i></a>
+            <a href="#"><i class="fa fa-linkedin"></i></a>
+            <a href="#"><i class="fa fa-instagram"></i></a>
+          </div>
+        </div>
+
+        <div class="col-md-4 footer-col">
+          <h4>Opening Hours</h4>
+          <p>Everyday</p>
+          <p>10:00 AM - 10:00 PM</p>
+        </div>
+
+      </div>
+
+      <div class="footer-info mt-3">
+        © <span id="displayYear"></span> Foodify — All Rights Reserved
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script src="{% static 'js/jquery-3.4.1.min.js' %}"></script>
+  <script src="{% static 'js/bootstrap.js' %}"></script>
+
+  <form style="display:none">{% csrf_token %}</form>
+
+  <!-- CART SCRIPT -->
+<script>
+function getCSRFToken() {
+  return document.querySelector('[name=csrfmiddlewaretoken]').value;
+}
+
+function updateCartDisplay(data) {
+  const list = document.getElementById("cart-items-list");
+  const count = document.getElementById("cart-count");
+  let total = 0;
+  list.innerHTML = "";
+
+  if (!data.items || data.items.length === 0) {
+    list.innerHTML = `<li class='list-group-item text-center text-muted'>Your Cart is Empty</li>`;
+    document.getElementById("cart-total").innerText = 0;
+    count.style.display = "none";
+    return;
+  }
+
+  data.items.forEach(item => {
+    total += item.total;
+    list.innerHTML += `
+      <li class="list-group-item d-flex justify-content-between">
+        ${item.name} - ₹${item.price}
+        <span>
+          <button class="btn btn-sm btn-danger" onclick="updateQty('${item.id}','decrease')">−</button>
+          <span class="mx-2">${item.quantity}</span>
+          <button class="btn btn-sm btn-success" onclick="updateQty('${item.id}','increase')">+</button>
+          <button class="btn btn-sm btn-dark ml-2" onclick="removeItem('${item.id}')">x</button>
+        </span>
+      </li>`;
+  });
+
+  document.getElementById("cart-total").innerText = total;
+  count.innerText = data.items.length;
+  count.style.display = "inline-block";
+}
+
+document.getElementById("cart-button")?.addEventListener("click", () => {
+  fetch("/get-cart-items/").then(r => r.json()).then(updateCartDisplay);
+  $("#cart-modal").modal("show");
+});
+
+function updateQty(id, action) {
+  fetch("/update-cart/", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "X-CSRFToken": getCSRFToken() },
+    body: `item_id=${id}&action=${action}`
+  }).then(r => r.json()).then(updateCartDisplay);
+}
+
+function removeItem(id) {
+  fetch("/remove-from-cart/", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "X-CSRFToken": getCSRFToken() },
+    body: `item_id=${id}`
+  }).then(r => r.json()).then(updateCartDisplay);
+}
+
+function clearCart() {
+  fetch("/clear-cart/", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "X-CSRFToken": getCSRFToken() }
+  }).then(r => r.json()).then(() => updateCartDisplay({ items: [] }));
+}
+</script>
+
+</body>
+</html>

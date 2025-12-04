@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block home_status %}active{% endblock home_status %}
+{% load static %}
+
+{% block slider %}
+<!-- slider section -->
+<section class="slider_section ">
+  <div id="customCarousel1" class="carousel slide" data-ride="carousel">
+    <div class="carousel-inner">
+
+      <div class="carousel-item active">
+        <div class="container ">
+          <div class="row">
+            <div class="col-md-7 col-lg-6 ">
+              <div class="detail-box">
+                <h1>Fast Food Restaurant</h1>
+                <p>
+                  Delicious food delivered fast and hot. Best burgers, pizzas and snacks!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="container">
+      <ol class="carousel-indicators">
+        <li data-target="#customCarousel1" data-slide-to="0" class="active"></li>
+      </ol>
+    </div>
+  </div>
+</section>
+<!-- end slider section -->
+{% endblock slider %}
+
+
+{% block main %}
+
+<!-- offer section -->
+<section class="offer_section layout_padding-bottom">
+  <div class="offer_container">
+    <div class="container ">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="box">
+            <div class="img-box">
+              <img src="{% static 'images/o1.jpg' %}" alt="">
+            </div>
+            <div class="detail-box">
+              <h5>Tasty Thursdays</h5>
+              <h6><span>20%</span> Off</h6>
+              <a href="">Order Now</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="box">
+            <div class="img-box">
+              <img src="{% static 'images/o2.jpg' %}" alt="">
+            </div>
+            <div class="detail-box">
+              <h5>Pizza Days</h5>
+              <h6><span>15%</span> Off</h6>
+              <a href="">Order Now</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+<!-- end offer section -->
+
+
+<!-- food section -->
+<section class="food_section layout_padding-bottom">
+  <div class="container">
+    <div class="heading_container heading_center">
+      <h2>Our Menu</h2>
+    </div>
+
+    <ul class="filters_menu">
+      <li class="active" data-filter="*">All</li>
+      {% for i in list %}
+      <li data-filter=".{{i.Category_name}}">{{i.Category_name}}</li>
+      {% endfor %}
+    </ul>
+
+    <div class="filters-content">
+      <div class="row grid">
+
+        {% for j in items %}
+        <div class="col-sm-6 col-lg-4 all {{j.Category}}">
+          <div class="box">
+            <div>
+              <div class="img-box">
+                <img src="{{ j.Image.url }}" alt="{{j.Image}}">
+              </div>
+              <div class="detail-box">
+                <h5>{{j.Item_name}}</h5>
+                <p>{{j.description}}</p>
+                <div class="options">
+                  <h6>₹{{j.Price}}</h6>
+                  <button class="btn btn-warning add-to-cart"
+                          data-item-id="{{j.id}}">
+                    Add +
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+
+      </div>
+    </div>
+
+    <div class="btn-box">
+      <a href="{% url 'Menu' %}">View More</a>
+    </div>
+
+  </div>
+</section>
+<!-- end food section -->
+
+
+<!-- book table section -->
+<section class="book_section layout_padding">
+  <div class="container">
+    <div class="heading_container">
+      <h2>Book A Table</h2>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form_container">
+          <form action="{% url 'Book_Table' %}" method="POST">{% csrf_token %}
+            <input type="text" name="user_name" required class="form-control" placeholder="Your Name" />
+            <input type="text" name="phone_number" required class="form-control" placeholder="Phone Number" />
+            <input type="email" name="user_email" class="form-control" placeholder="Your Email" />
+
+            <select class="form-control nice-select wide" required name="total_person">
+              <option disabled selected>How many persons?</option>
+              <option>2</option><option>3</option><option>4</option><option>5</option>
+            </select>
+
+            <input type="date" required name="booking_data" class="form-control">
+
+            <div class="btn_box">
+              <button>Book Now</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="map_container ">
+          <div id="googleMap"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+<!-- end book table section -->
+
+
+<!-- customer feedback section -->
+<section class="client_section layout_padding-bottom">
+  <div class="container">
+
+    <div class="heading_container heading_center mb_45">
+      <h2>What Says Our Customers</h2>
+    </div>
+
+    <div class="carousel-wrap row">
+      <div class="owl-carousel client_owl-carousel">
+        
+        {% for k in review %}
+        <div class="item">
+          <div class="box text-center">
+
+            <div class="img-box mb-3">
+              {% if k.Image %}
+              <img src="{{ k.Image.url }}" class="rounded-circle" height="90" width="90">
+              {% else %}
+              <img src="{% static 'images/default-user.png' %}" class="rounded-circle" height="90" width="90">
+              {% endif %}
+            </div>
+
+            <div class="detail-box">
+              <p class="text-light">"{{k.Description}}"</p>
+              <h6 style="color:#ffbe33; font-weight:bold;">{{k.User_name}}</h6>
+
+              <!-- Star Rating -->
+              <div class="rating text-warning">
+                {% for i in "12345" %}
+                  {% if forloop.counter <= k.Rating %}★{% else %}☆{% endif %}
+                {% endfor %}
+              </div>
+
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+
+      </div>
+    </div>
+
+  </div>
+</section>
+<!-- end customer feedback -->
+
+<script>
+document.querySelectorAll('.add-to-cart').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    fetch('/add-to-cart/',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/x-www-form-urlencoded',
+        'X-CSRFTOKEN':'{{csrf_token}}'
+      },
+      body:`item_id=${btn.dataset.itemId}`
+    })
+    .then(res=>res.json())
+    .then(()=>alert("Added to Cart!"))
+  })
+})
+</script>
+
+{% endblock main %}
